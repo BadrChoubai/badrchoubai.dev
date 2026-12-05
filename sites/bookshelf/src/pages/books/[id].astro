@@ -195,14 +195,32 @@ const { Content } = await render(book);
     margin-bottom: 0;
   }
 
-  /* Flags (`> [!yellow]` in the notes, see src/remark-flags.ts): a sticky
-     tinted with its Post-it colour, the solid colour kept for the edge so
-     the text stays legible on the dark theme */
+  /* Flags (`> [!yellow]` in the notes, see src/remark-flags.ts) drawn as
+     Post-it arrow flags stuck beside the passage: a solid tab of colour
+     ending in a translucent arrow that points at the first line. The
+     passage itself stays plain text. */
   .notes__body :global(blockquote.flag) {
-    padding: 0.75em 1em 0.75em 1.25em;
-    border-inline-start: 0.375em solid var(--flag);
-    border-radius: 0 0.25em 0.25em 0;
-    background-color: color-mix(in oklab, var(--flag) 14%, transparent);
+    --flag-width: 2.75em;
+    --flag-height: 1.1em;
+    position: relative;
+    padding: 0 0 0 calc(var(--flag-width) + 0.75em);
+    border: none;
+  }
+
+  .notes__body :global(blockquote.flag)::before {
+    content: "";
+    position: absolute;
+    /* Centred on the first line of text (line-height 1.7em) */
+    top: calc((1.7em - var(--flag-height)) / 2);
+    left: 0;
+    width: var(--flag-width);
+    height: var(--flag-height);
+    background: linear-gradient(
+      to right,
+      var(--flag) 45%,
+      color-mix(in oklab, var(--flag) 60%, transparent) 45%
+    );
+    clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%);
   }
 
   .notes__body :global(hr) {
@@ -257,6 +275,17 @@ const { Content } = await render(book);
 
     .notes__cover {
       flex-basis: 5rem;
+    }
+
+    /* No room for the arrow beside the text on phones: a flag is the
+       plain blockquote rule in its Post-it colour */
+    .notes__body :global(blockquote.flag) {
+      padding: 0.25em 0 0.25em 1.25em;
+      border-inline-start: 0.25rem solid var(--flag);
+    }
+
+    .notes__body :global(blockquote.flag)::before {
+      content: none;
     }
   }
 </style>
