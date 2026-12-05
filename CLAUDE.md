@@ -26,6 +26,7 @@ Notes follow one structure, so fix the Markdown rather than masking problems in 
 - **Chapter headings:** `Chapter One: The Basics`; numbered sections as `1.1 What is Systems Engineering?`
 - **No `---` dividers:** headings separate sections, and the page draws a rule above each chapter
 - **Callouts** are blockquotes; **comparison data** is a Markdown table
+- **Flags** (coloured stickies) are blockquotes whose first line is a Post-it colour from `sites/bookshelf/src/flags.ts` (`red`, `yellow`, `green`, `blue`, `purple`), e.g. `> [!yellow]`; an unknown colour fails the build
 - **Images** live in `sites/bookshelf/src/assets/notes/<id>/` and are linked relatively
 - **Leave out personal sections** (health, family, self-assessment); the site is public
 - **Formatting only:** when restructuring imported notes, don't change the wording

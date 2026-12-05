@@ -5,6 +5,8 @@ import cloudflare from "@astrojs/cloudflare";
 
 import sitemap from "@astrojs/sitemap";
 
+import remarkFlags from "./src/remark-flags.ts";
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://bookshelf.badrchoubai.dev",
@@ -16,4 +18,7 @@ export default defineConfig({
   }),
 
   integrations: [sitemap()],
+
+  // `> [!yellow]` blockquotes in book notes become coloured flags
+  markdown: { remarkPlugins: [remarkFlags] },
 });

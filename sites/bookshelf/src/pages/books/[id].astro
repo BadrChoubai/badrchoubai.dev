@@ -195,6 +195,16 @@ const { Content } = await render(book);
     margin-bottom: 0;
   }
 
+  /* Flags (`> [!yellow]` in the notes, see src/remark-flags.ts): a sticky
+     tinted with its Post-it colour, the solid colour kept for the edge so
+     the text stays legible on the dark theme */
+  .notes__body :global(blockquote.flag) {
+    padding: 0.75em 1em 0.75em 1.25em;
+    border-inline-start: 0.375em solid var(--flag);
+    border-radius: 0 0.25em 0.25em 0;
+    background-color: color-mix(in oklab, var(--flag) 14%, transparent);
+  }
+
   .notes__body :global(hr) {
     margin-block: 2em;
     border: none;
