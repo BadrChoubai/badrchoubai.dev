@@ -2,6 +2,7 @@
 title: Unhooked for LinkedIn
 description: A browser extension that hides the LinkedIn feed and other distractions, so I only use LinkedIn for my job search.
 stack: [WebExtensions, JavaScript, CSS, GitHub Actions]
+repo: https://github.com/BadrChoubai/unhooked-linkedin
 draft: false
 ---
 
@@ -72,5 +73,6 @@ signed add-on is attached to a GitHub release that I install from.
 I won't really know until I'm more actively job searching, but I like what I've
 seen so far.
 
-The extension isn't public yet. I'll make it public once I've decided what 1.0
-is.
+The extension is public now, as a beta. I've only been using it on Firefox, so
+I have no idea how it works in other browsers. You can get it from the
+[releases on GitHub](https://github.com/BadrChoubai/unhooked-linkedin/releases/latest).
