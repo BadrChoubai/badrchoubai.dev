@@ -8,8 +8,7 @@
   line-height: 1.7;
 }
 
-.writeup__back,
-.writeup__links {
+.writeup__back {
   font-family: var(--app-font-family-monospace);
   font-size: 0.8125em;
 }
@@ -51,9 +50,22 @@
   }
 }
 
+/* Source and live links: buttons, so they read as actions next to the title */
 .writeup__links {
   display: flex;
-  gap: var(--app-spacing);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 3px;
+  }
 }
 
 .writeup__body :is(p, li, blockquote) {

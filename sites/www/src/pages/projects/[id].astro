@@ -40,13 +40,23 @@ const { Content } = await render(project);
           (data.repo || data.live) && (
             <div class="writeup__links">
               {data.repo && (
-                <a href={data.repo} target="_blank" rel="noopener noreferrer">
-                  source
+                <a
+                  class="btn primary"
+                  href={data.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View source <span aria-hidden="true">&nearr;</span>
                 </a>
               )}
               {data.live && (
-                <a href={data.live} target="_blank" rel="noopener noreferrer">
-                  live
+                <a
+                  class={data.repo ? "btn ghost" : "btn primary"}
+                  href={data.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit live site <span aria-hidden="true">&nearr;</span>
                 </a>
               )}
             </div>
