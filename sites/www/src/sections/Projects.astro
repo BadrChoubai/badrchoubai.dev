@@ -15,6 +15,11 @@ const projects = (await getCollection("projects", isPublished)).sort(
     {
       projects.map((project) => {
         const { data } = project;
+        const writeup = hasWriteup(project);
+        // The first link is the main action; any others are outlined
+        const primary = writeup ? "writeup" : data.repo ? "repo" : "live";
+        const btn = (link: string) =>
+          link === primary ? "btn primary" : "btn ghost";
         return (
           <li class="project">
             <h3 class="project__title">{data.title}</h3>
@@ -25,32 +30,35 @@ const projects = (await getCollection("projects", isPublished)).sort(
               ))}
             </ul>
             <div class="project__links">
-              {hasWriteup(project) && (
+              {writeup && (
                 <a
+                  class={btn("writeup")}
                   href={`/projects/${project.id}/`}
                   aria-label={`${data.title} write-up`}
                 >
-                  write-up
+                  Read write-up
                 </a>
               )}
               {data.repo && (
                 <a
+                  class={btn("repo")}
                   target="_blank"
                   rel="noopener noreferrer"
                   href={data.repo}
                   aria-label={`${data.title} source code on GitHub`}
                 >
-                  source
+                  Source <span aria-hidden="true">&nearr;</span>
                 </a>
               )}
               {data.live && (
                 <a
+                  class={btn("live")}
                   target="_blank"
                   rel="noopener noreferrer"
                   href={data.live}
                   aria-label={`${data.title} live site`}
                 >
-                  live
+                  Live site <span aria-hidden="true">&nearr;</span>
                 </a>
               )}
             </div>
@@ -119,38 +127,25 @@ const projects = (await getCollection("projects", isPublished)).sort(
     }
   }
 
-  /* Links: same sliding underline as the footer */
+  /* Links: buttons, so source and live links are easy to spot */
   .project__links {
     display: flex;
-    gap: var(--app-spacing);
-    font-family: var(--app-font-family-monospace);
-    font-size: 0.875rem;
-  }
+    flex-wrap: wrap;
+    gap: 0.5rem;
 
-  .project__links a {
-    background-image: linear-gradient(
-      var(--app-accent-color),
-      var(--app-accent-color)
-    );
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.2s ease;
-  }
+    .btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
 
-  .project__links a:hover,
-  .project__links a:focus-visible {
-    background-size: 100% 1px;
-  }
-
-  .project__links a:focus-visible {
-    outline: 2px solid var(--app-accent-color);
-    outline-offset: 3px;
+    .btn:focus-visible {
+      outline: 2px solid var(--app-accent-color);
+      outline-offset: 3px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .project,
-    .project__links a {
+    .project {
       transition: none;
     }
   }
