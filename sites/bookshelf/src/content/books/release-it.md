@@ -2,7 +2,6 @@
 title: "Release It!"
 author: Michael T. Nygard
 genre: "Science & Technology"
-cover: ../../assets/covers/release-it.jpg
 color: "#93a7c3"
 ---
 

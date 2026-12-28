@@ -44,10 +44,9 @@ export function apiBooksToShelfBooks(
       author: apiBook.author,
       authorSort: apiBook.author_sort ?? local?.data.authorSort ?? undefined,
       genre: apiBook.genre,
-      // Retain local image metadata while the private route is verified. It
-      // is used when no proxy URL is configured; IDs match uploaded filenames.
-      cover: local?.data.cover,
-      coverUrl: local?.data.cover
+      // Markdown entries identify books with uploaded covers; API-only books
+      // retain any explicit cover_url or use the colored fallback.
+      coverUrl: local
         ? `/api/covers/${encodeURIComponent(apiBook.id)}.jpg`
         : (apiBook.cover_url ?? undefined),
       color: apiBook.color,

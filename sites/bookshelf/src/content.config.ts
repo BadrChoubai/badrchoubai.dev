@@ -14,31 +14,28 @@ function contrastWithBlack(hex: string) {
 
 const books = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/books" }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      author: z.string(),
-      // Catalogue heading the shelf files under, "Surname, Forenames". Only
-      // needed where that isn't the first author's last word, e.g. names
-      // entered under the forename ("Marcus Aurelius", "Ibn Khaldūn")
-      authorSort: z.string().optional(),
-      genre: z.enum(genres),
-      // Missing artwork is drawn as a plain cover in `color`
-      cover: image().optional(),
-      // Covers are drawn with black text, so the colour must stay mid-tone:
-      // light enough for AA contrast, dark enough not to read as blank paper
-      color: z
-        .string()
-        .regex(/^#[0-9a-f]{6}$/i, "Use a #rrggbb colour")
-        .refine((hex) => contrastWithBlack(hex) >= 6, {
-          message: "Too dark for black text (needs 6:1); lighten it",
-        })
-        .refine((hex) => contrastWithBlack(hex) <= 9, {
-          message: "Too light; pick a deeper colour from the cover",
-        })
-        .default("#5b90c1"),
-      link: z.url().optional(),
-    }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    // Catalogue heading the shelf files under, "Surname, Forenames". Only
+    // needed where that isn't the first author's last word, e.g. names
+    // entered under the forename ("Marcus Aurelius", "Ibn Khaldūn")
+    authorSort: z.string().optional(),
+    genre: z.enum(genres),
+    // Covers are drawn with black text, so the colour must stay mid-tone:
+    // light enough for AA contrast, dark enough not to read as blank paper
+    color: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/i, "Use a #rrggbb colour")
+      .refine((hex) => contrastWithBlack(hex) >= 6, {
+        message: "Too dark for black text (needs 6:1); lighten it",
+      })
+      .refine((hex) => contrastWithBlack(hex) <= 9, {
+        message: "Too light; pick a deeper colour from the cover",
+      })
+      .default("#5b90c1"),
+    link: z.url().optional(),
+  }),
 });
 
 export const collections = { books };

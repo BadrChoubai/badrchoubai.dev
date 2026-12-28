@@ -2,7 +2,6 @@
 title: Principles
 author: Ray Dalio
 genre: "Business & Finance"
-cover: ../../assets/covers/principles.jpg
 color: "#8b8b8b"
 ---
 

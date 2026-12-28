@@ -56,8 +56,8 @@ const { compare } = new Intl.Collator("en", {
 const byAuthor = (a: BookData, b: BookData) =>
   compare(heading(a), heading(b)) || compare(filingTitle(a), filingTitle(b));
 
-// API metadata is canonical when configured. Markdown entries supply local
-// cover images and note pages during the phased migration.
+// API metadata is canonical when configured. Markdown entries supply note
+// pages and identify books with uploaded Tigris covers.
 const collection = await getCollection("books");
 const apiBooks = await listApiBooks({
   API_URL: getSecret("API_URL") ?? "https://bookshelf-api-t03qxg.fly.dev",

@@ -2,7 +2,6 @@
 title: The Case Against Education
 author: Bryan Caplan
 genre: "Society & Politics"
-cover: ../../assets/covers/the-case-against-education.jpg
 color: "#b1a78b"
 ---
 

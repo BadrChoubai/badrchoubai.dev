@@ -2,7 +2,6 @@
 title: Thinking in Systems
 author: Donella H. Meadows
 genre: "Science & Technology"
-cover: ../../assets/covers/thinking-in-systems.jpg
 color: "#dd694b"
 ---
 

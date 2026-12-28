@@ -21,11 +21,8 @@ const { data } = book;
 const { Content } = await render(book);
 const coverBook = {
   ...data,
-  // Production note pages are prerendered without the runtime secret. Use the
-  // same-origin proxy in production; local development keeps Markdown images.
-  coverUrl: import.meta.env.PROD
-    ? `/api/covers/${encodeURIComponent(book.id)}.jpg`
-    : undefined,
+  // Covers are served by the same-origin proxy in every environment.
+  coverUrl: `/api/covers/${encodeURIComponent(book.id)}.jpg`,
 };
 ---
 

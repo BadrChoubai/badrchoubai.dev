@@ -2,6 +2,5 @@
 title: NeuroTribes
 author: Steve Silberman
 genre: Psychology
-cover: ../../assets/covers/neurotribes.jpg
 color: "#e2635b"
 ---

@@ -2,7 +2,6 @@
 title: Infrastructure as Code
 author: Kief Morris
 genre: "Science & Technology"
-cover: ../../assets/covers/infrastructure-as-code.jpg
 color: "#6e89d4"
 ---
 

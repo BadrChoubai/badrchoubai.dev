@@ -3,7 +3,6 @@ title: Systems Engineering Principles and Practice
 author: "Alexander Kossiakoff, William N. Sweet, Samuel J. Seymour & Steven M. Biemer"
 authorSort: "Kossiakoff, Alexander"
 genre: "Science & Technology"
-cover: ../../assets/covers/systems-engineering-principles-and-practice.jpg
 color: "#7a86d5"
 ---
 

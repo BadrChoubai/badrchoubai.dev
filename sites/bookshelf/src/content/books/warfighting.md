@@ -3,7 +3,6 @@ title: Warfighting
 author: U.S. Marine Corps
 authorSort: "United States Marine Corps"
 genre: Philosophy
-cover: ../../assets/covers/warfighting.jpg
 color: "#648ec0"
 ---
 
