@@ -28,6 +28,10 @@ export interface ApiEnvironment {
 
 type ApiList = z.infer<typeof apiListSchema>;
 
+const API_CACHE_TTL_MS = 60_000;
+const cache = new Map<string, { books: ApiBook[]; expiresAt: number }>();
+const pendingRequests = new Map<string, Promise<ApiBook[]>>();
+
 async function fetchPage(
   baseUrl: string,
   token: string,
@@ -54,7 +58,25 @@ async function fetchPage(
   return apiListSchema.parse(await response.json());
 }
 
-/** Return null when API integration has not been configured. */
+/** Fetch every page, fetching the remaining pages concurrently. */
+async function fetchAllBooks(
+  baseUrl: string,
+  token: string,
+): Promise<ApiBook[]> {
+  const firstPage = await fetchPage(baseUrl, token, 1);
+  const remainingPages = await Promise.all(
+    Array.from(
+      { length: Math.max(0, firstPage.meta.total_pages - 1) },
+      (_, index) => fetchPage(baseUrl, token, index + 2),
+    ),
+  );
+  return [firstPage, ...remainingPages].flatMap((page) => page.data);
+}
+
+/**
+ * Return null when API integration has not been configured. Successful
+ * responses are cached briefly and concurrent renders share one request.
+ */
 export async function listApiBooks(
   environment: ApiEnvironment,
 ): Promise<ApiBook[] | null> {
@@ -62,11 +84,25 @@ export async function listApiBooks(
   const token = environment.API_TOKEN;
   if (!baseUrl || !token) return null;
 
-  const firstPage = await fetchPage(baseUrl, token, 1);
-  const books = [...firstPage.data];
-  for (let page = 2; page <= firstPage.meta.total_pages; page++) {
-    const nextPage = await fetchPage(baseUrl, token, page);
-    books.push(...nextPage.data);
-  }
-  return books;
+  const cacheKey = JSON.stringify([baseUrl, token]);
+  const cached = cache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.books;
+  if (cached) cache.delete(cacheKey);
+
+  const pending = pendingRequests.get(cacheKey);
+  if (pending) return pending;
+
+  const request = fetchAllBooks(baseUrl, token)
+    .then((books) => {
+      cache.set(cacheKey, {
+        books,
+        expiresAt: Date.now() + API_CACHE_TTL_MS,
+      });
+      return books;
+    })
+    .finally(() => {
+      pendingRequests.delete(cacheKey);
+    });
+  pendingRequests.set(cacheKey, request);
+  return request;
 }

@@ -14,7 +14,14 @@ const { book, width = 320 } = Astro.props;
   {
     book.cover ? (
       // Decorative: the title is always printed beside the cover
-      <Image src={book.cover} alt="" width={width} />
+      <Image
+        src={book.cover}
+        alt=""
+        width={width}
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
+      />
     ) : book.coverUrl ? (
       <img
         src={book.coverUrl}
@@ -22,6 +29,7 @@ const { book, width = 320 } = Astro.props;
         width={width}
         loading="lazy"
         decoding="async"
+        fetchpriority="low"
       />
     ) : (
       <div class="cover__plain" aria-hidden="true">
