@@ -8,7 +8,7 @@ const { shelves } = Astro.props;
 
 <!-- Placeholder keeps the bar's space in the flow while it's docked -->
 <div class="genre-nav" data-genre-nav>
-  <nav class="genre-nav__bar" aria-label="Genres">
+  <nav class="genre-nav__bar" aria-label="Bookshelf navigation">
     <ul>
       {
         shelves.map(({ genre, id }) => (

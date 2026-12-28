@@ -66,15 +66,35 @@ const apiBooks = await listApiBooks({
 const books = apiBooks
   ? apiBooksToShelfBooks(apiBooks, collection)
   : collectionBooks(collection);
-const allBooks = [...books].sort(byAuthor);
-const shelves = [...genres]
+const genreShelves = [...genres]
   .sort(compare)
   .map((genre) => ({
     genre,
     id: genre.toLowerCase().replace(/[^a-z]+/g, "-"),
     books: books.filter((book) => book.genre === genre).sort(byAuthor),
+    isGenre: true,
   }))
   .filter((shelf) => shelf.books.length > 0);
+
+const statusShelves = apiBooks
+  ? [
+      {
+        genre: "Currently Reading",
+        id: "currently-reading",
+        books: books.filter((book) => book.status === "reading").sort(byAuthor),
+        isGenre: false,
+      },
+      {
+        genre: "Reading Next",
+        id: "reading-next",
+        books: books
+          .filter((book) => book.status === "want_to_read")
+          .sort(byAuthor),
+        isGenre: false,
+      },
+    ]
+  : [];
+const shelves = [...statusShelves, ...genreShelves];
 ---
 
 <Layout title="Bookshelf" description="What I've Read.">
@@ -91,14 +111,19 @@ const shelves = [...genres]
     <GenreNav {shelves} />
 
     {
-      shelves.map(({ genre, id, books }) => (
-        <section class="genre" aria-labelledby={id}>
+      shelves.map(({ genre, id, books, isGenre }) => (
+        <section
+          class="genre"
+          aria-labelledby={id}
+          data-genre-shelf={isGenre ? "true" : undefined}
+        >
           <h2 id={id}>
             {genre}{" "}
             <span class="genre__count">
               {books.length} {books.length === 1 ? "book" : "books"}
             </span>
           </h2>
+          {books.length === 0 && <p>No books in this view.</p>}
           <ul class="shelf" role="list">
             {books.map((book) => (
               <Book {book} />
@@ -110,9 +135,7 @@ const shelves = [...genres]
 
     <section class="genre" aria-labelledby="all-books" hidden data-all-books>
       <h2 id="all-books">All Books</h2>
-      <ul class="shelf" role="list">
-        {allBooks.map((book) => <Book {book} />)}
-      </ul>
+      <ul class="shelf" role="list" data-all-books-list></ul>
     </section>
   </Section>
 </Layout>

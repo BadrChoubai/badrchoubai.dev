@@ -1,8 +1,7 @@
 ---
 /**
- * Search box for the shelves. Expects the page to render an "All Books"
- * shelf marked [data-all-books] holding every <Book>, kept hidden until a
- * search or the notes filter runs.
+ * Search box for the shelves. The page renders each genre book once; matching
+ * books are cloned into the hidden "All Books" shelf only when a filter runs.
  */
 ---
 
@@ -104,12 +103,16 @@
       "[data-book-search-clear]",
     );
     const all = document.querySelector<HTMLElement>("[data-all-books]");
-    if (!input || !notesOnly || !status || !clear || !all) return;
+    const allList = all?.querySelector<HTMLElement>("[data-all-books-list]");
+    if (!input || !notesOnly || !status || !clear || !all || !allList) return;
 
     const shelves = document.querySelectorAll<HTMLElement>(
       ".genre:not([data-all-books]), [data-genre-nav]",
     );
-    const books = all.querySelectorAll<HTMLElement>(".book");
+    const sourceBooks = Array.from(
+      document.querySelectorAll<HTMLElement>(".genre[data-genre-shelf] .book"),
+    );
+    let filteredBooks: HTMLElement[] | undefined;
 
     const filter = () => {
       // Same normalisation as the build-time data-search text
@@ -121,12 +124,24 @@
       const filtering = Boolean(query) || notesOnly.checked;
       let matches = 0;
 
-      for (const book of books) {
-        const match =
-          book.dataset.search!.includes(query) &&
-          (!notesOnly.checked || book.dataset.notes !== undefined);
-        book.hidden = !match;
-        if (match) matches++;
+      if (filtering) {
+        if (!filteredBooks) {
+          allList.replaceChildren(
+            ...sourceBooks.map((book) => book.cloneNode(true) as HTMLElement),
+          );
+          filteredBooks = Array.from(
+            allList.querySelectorAll<HTMLElement>(".book"),
+          );
+        }
+
+        const books = filteredBooks ?? [];
+        for (const book of books) {
+          const match =
+            book.dataset.search!.includes(query) &&
+            (!notesOnly.checked || book.dataset.notes !== undefined);
+          book.hidden = !match;
+          if (match) matches++;
+        }
       }
 
       for (const shelf of shelves) shelf.hidden = filtering;
@@ -136,7 +151,7 @@
         ? ""
         : matches === 0
           ? "No books match."
-          : `${matches} of ${books.length} books`;
+          : `${matches} of ${sourceBooks.length} books`;
 
       try {
         sessionStorage.setItem(
