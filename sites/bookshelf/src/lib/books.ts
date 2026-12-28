@@ -44,11 +44,9 @@ export function apiBooksToShelfBooks(
       author: apiBook.author,
       authorSort: apiBook.author_sort ?? local?.data.authorSort ?? undefined,
       genre: apiBook.genre,
-      // Markdown entries identify books with uploaded covers; API-only books
-      // retain any explicit cover_url or use the colored fallback.
-      coverUrl: local
-        ? `/api/covers/${encodeURIComponent(apiBook.id)}.jpg`
-        : (apiBook.cover_url ?? undefined),
+      // Cover objects are keyed by API book ID. The proxy and colored fallback
+      // handle any future book whose object has not been uploaded yet.
+      coverUrl: `/api/covers/${encodeURIComponent(apiBook.id)}.jpg`,
       color: apiBook.color,
       link: apiBook.link ?? local?.data.link ?? undefined,
       // Note pages remain Markdown-backed during this phase. Do not link to
