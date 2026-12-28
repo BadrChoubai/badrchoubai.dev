@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import type { CollectionEntry } from "astro:content";
+import type { BookData } from "../lib/books";
 
 interface Props {
-  book: CollectionEntry<"books">["data"];
+  book: BookData;
   width?: number;
 }
 
@@ -15,6 +15,14 @@ const { book, width = 320 } = Astro.props;
     book.cover ? (
       // Decorative: the title is always printed beside the cover
       <Image src={book.cover} alt="" width={width} />
+    ) : book.coverUrl ? (
+      <img
+        src={book.coverUrl}
+        alt=""
+        width={width}
+        loading="lazy"
+        decoding="async"
+      />
     ) : (
       <div class="cover__plain" aria-hidden="true">
         <span class="cover__title">{book.title}</span>

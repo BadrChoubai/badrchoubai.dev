@@ -9,6 +9,9 @@
     },
   ],
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "API_URL": "https://bookshelf-api-t03qxg.fly.dev",
+  },
   "assets": {
     "directory": "./dist",
   },

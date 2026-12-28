@@ -10,6 +10,7 @@ import remarkFlags from "./src/remark-flags.ts";
 // https://astro.build/config
 export default defineConfig({
   site: "https://bookshelf.badrchoubai.dev",
+  output: "server",
   server: { port: 4322 },
   adapter: cloudflare({
     imageService: "compile",

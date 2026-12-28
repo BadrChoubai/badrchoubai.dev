@@ -1,5 +1,6 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
+import { getSecret } from "astro:env/server";
 import { getImage } from "astro:assets";
 import { genres } from "../genres";
 import Layout from "../layouts/Layout.astro";
@@ -7,10 +8,16 @@ import Section from "../components/Section.astro";
 import Book from "../components/Book.astro";
 import GenreNav from "../components/GenreNav.astro";
 import Search from "../components/Search.astro";
+import {
+  apiBooksToShelfBooks,
+  collectionBooks,
+  type BookData,
+} from "../lib/books";
+import { listApiBooks } from "../lib/bookshelf-api";
 
 import heroImage from "../assets/images/geisel.jpg";
 
-type BookData = CollectionEntry<"books">["data"] & { notes?: string };
+export const prerender = false;
 
 // The 6000px source photo is resized and re-encoded at build time
 const optimizedHero = await getImage({
@@ -49,11 +56,16 @@ const { compare } = new Intl.Collator("en", {
 const byAuthor = (a: BookData, b: BookData) =>
   compare(heading(a), heading(b)) || compare(filingTitle(a), filingTitle(b));
 
-// Books with a Markdown body link to their notes page
-const books = (await getCollection("books")).map(({ id, data, body }) => ({
-  ...data,
-  notes: body?.trim() ? `/books/${id}/` : undefined,
-}));
+// API metadata is canonical when configured. Markdown entries supply local
+// cover images and note pages during the phased migration.
+const collection = await getCollection("books");
+const apiBooks = await listApiBooks({
+  API_URL: getSecret("API_URL") ?? "https://bookshelf-api-t03qxg.fly.dev",
+  API_TOKEN: getSecret("API_TOKEN"),
+});
+const books = apiBooks
+  ? apiBooksToShelfBooks(apiBooks, collection)
+  : collectionBooks(collection);
 const allBooks = [...books].sort(byAuthor);
 const shelves = [...genres]
   .sort(compare)

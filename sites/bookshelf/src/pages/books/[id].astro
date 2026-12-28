@@ -4,6 +4,8 @@ import Layout from "../../layouts/Layout.astro";
 import Section from "../../components/Section.astro";
 import BookCover from "../../components/BookCover.astro";
 
+export const prerender = true;
+
 // Only books with notes in their Markdown body get a page
 export async function getStaticPaths() {
   const books = await getCollection("books", ({ body }) => !!body?.trim());
