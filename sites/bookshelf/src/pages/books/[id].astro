@@ -1,6 +1,5 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
-import { getSecret } from "astro:env/server";
 import Layout from "../../layouts/Layout.astro";
 import Section from "../../components/Section.astro";
 import BookCover from "../../components/BookCover.astro";
@@ -22,8 +21,9 @@ const { data } = book;
 const { Content } = await render(book);
 const coverBook = {
   ...data,
-  // Use the same private proxy as the shelf when API authentication is set up.
-  coverUrl: getSecret("API_TOKEN")
+  // Production note pages are prerendered without the runtime secret. Use the
+  // same-origin proxy in production; local development keeps Markdown images.
+  coverUrl: import.meta.env.PROD
     ? `/api/covers/${encodeURIComponent(book.id)}.jpg`
     : undefined,
 };
