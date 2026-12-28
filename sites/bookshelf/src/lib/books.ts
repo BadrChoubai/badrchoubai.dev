@@ -44,9 +44,12 @@ export function apiBooksToShelfBooks(
       author: apiBook.author,
       authorSort: apiBook.author_sort ?? local?.data.authorSort ?? undefined,
       genre: apiBook.genre,
-      // Local Astro images remain the cover source during this phase.
+      // Retain local image metadata while the private route is verified. It
+      // is used when no proxy URL is configured; IDs match uploaded filenames.
       cover: local?.data.cover,
-      coverUrl: apiBook.cover_url ?? undefined,
+      coverUrl: local?.data.cover
+        ? `/api/covers/${encodeURIComponent(apiBook.id)}.jpg`
+        : (apiBook.cover_url ?? undefined),
       color: apiBook.color,
       link: apiBook.link ?? local?.data.link ?? undefined,
       // Note pages remain Markdown-backed during this phase. Do not link to

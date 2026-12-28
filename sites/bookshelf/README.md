@@ -7,6 +7,12 @@ defaults to `https://bookshelf-api-t03qxg.fly.dev` and can be overridden with an
 environment variable. During the phased migration, the Markdown collection
 still supplies local cover assets and prerendered note pages.
 
+When the API token is configured, shelf and note covers use the same-origin
+`/api/covers/{id}.jpg` route. That server-only route fetches the API's
+authenticated Tigris endpoint and streams the image; the bearer token is never
+sent to the browser or exposed in an image URL. The Tigris bucket remains
+private, and local images remain in place during migration.
+
 ### Local development
 
 Copy `.dev.vars.example` to `.dev.vars` and replace the placeholder token. Then
