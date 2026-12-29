@@ -2,34 +2,77 @@
 
 ## Architecture
 
-The home shelf uses the Bookshelf API when `API_TOKEN` is configured. `API_URL`
-defaults to `https://bookshelf-api-t03qxg.fly.dev` and can be overridden with an
-environment variable. The Markdown collection supplies note bodies and book
-metadata; API metadata is canonical when the API is configured.
+The home shelf uses the Bookshelf API when either a complete Auth0
+machine-to-machine (M2M) configuration or the temporary legacy `API_TOKEN` is
+present. M2M takes precedence. If any M2M setting is present, all four are
+required; partial configuration fails instead of silently using the legacy token.
+`API_URL` defaults to `https://bookshelf-api-t03qxg.fly.dev` and can be overridden
+with an environment variable.
 
-API-backed books use the same-origin `/api/covers/{id}.jpg` route. That
-server-only route fetches the API's authenticated Tigris endpoint and streams
-the image; the bearer token is never sent to the browser or exposed in an image
-URL. Covers are stored as `covers/{id}.jpg` objects in the private bucket, and
-missing images use a colored fallback. Local cover assets and Markdown
-`cover:` references have been removed.
+API-backed cards include only books marked `read` and render only `title`,
+`author`, `genre`, `cover_url`, and `color`. The API enforces this for M2M, and
+Astro filters legacy responses to explicit `read` status. Cards do not render
+status shelves, external links, or custom author-sort metadata. Genre shelves are
+generated from the returned books, so new genres do not break the page.
+Note-page routes, generated pages, note links, badges, and search filters have
+been removed everywhere. Markdown source files and note bodies are preserved as
+unused content; the Markdown collection still supplies fallback book metadata
+when API authentication is not configured. Extra fields in a temporary legacy
+response are ignored by the Astro mapping.
+
+Extensionless API cover paths are translated to the same-origin
+`/api/covers/{cover-name}` route. That server-only route fetches the API's
+authenticated Tigris endpoint, which resolves `.jpg`, `.jpeg`, `.png`, or `.webp`
+objects and streams the image with its actual content type. Neither the M2M
+client secret nor its access token is sent to the browser or exposed in an image
+URL. Missing images use a colored fallback.
 
 ```text
-Browser -> /api/covers/<book-id>.jpg (this Astro app)
-  -> Fly API (server-side Bearer token)
+Browser -> /api/covers/<cover-name> (this Astro app)
+  -> Fly API (server-side M2M access token or legacy API_TOKEN)
   -> private Tigris bucket
 ```
 
 ### Project layout
 
-- `src/content/books/`: Markdown book metadata and note bodies.
-- `src/lib/books.ts`: API-to-shelf metadata mapping and cover URLs.
+- `src/content/books/`: Markdown book metadata and preserved, unrendered note bodies.
+- `src/lib/bookshelf-server.ts`: server-only configuration and M2M token cache.
+- `src/lib/bookshelf-api.ts`: paginated API client and response schema.
+- `src/lib/books.ts`: restricted API-to-shelf mapping and cover URLs.
 - `src/pages/api/covers/[name].ts`: authenticated server-side cover proxy.
 - `src/components/BookCover.astro`: cover rendering and colored fallback.
 
+## Auth0 M2M setup
+
+Use a separate Auth0 Machine-to-Machine application for Astro; do not reuse the
+interactive Vue SPA client.
+
+1. In the Bookshelf API's Auth0 API settings, define the `read:books` and
+   `read:covers` permissions.
+2. Create a Machine-to-Machine application and authorize it for the Bookshelf API
+   audience. Its client grant must include only `read:books` and `read:covers`.
+3. Add the M2M client ID to the API's comma-separated
+   `AUTH0_ALLOWED_M2M_CLIENT_IDS` setting and restart the API.
+4. Configure these four Astro server-side values:
+
+   ```sh
+   BOOKSHELF_AUTH0_DOMAIN=your-tenant.us.auth0.com
+   BOOKSHELF_API_CLIENT_ID=your-m2m-client-id
+   BOOKSHELF_API_CLIENT_SECRET=your-m2m-client-secret
+   BOOKSHELF_API_AUDIENCE=https://badrchoubai.dev/bookshelf-api
+   ```
+
+The Astro server uses the official `auth0` Node SDK's
+`AuthenticationClient.oauth.clientCredentialsGrant()` method, requests only the
+two read scopes, and caches tokens until shortly before expiry. The client
+secret and access tokens must remain server-side.
+
 ### Local development
 
-Copy `.dev.vars.example` to `.dev.vars` and replace the placeholder token.
+Copy `.dev.vars.example` to `.dev.vars`. For M2M, uncomment and fill all four
+M2M settings and remove or comment out `API_TOKEN`. For the temporary legacy
+fallback, leave every M2M setting absent and set only `API_TOKEN`.
+
 Start the API separately from the sibling `bookshelf-api` directory, then start
 Astro here. Make sure `API_URL` in `.dev.vars` matches the API's `ADDR` setting.
 
@@ -37,11 +80,22 @@ Astro here. Make sure `API_URL` in `.dev.vars` matches the API's `ADDR` setting.
 npm run dev
 ```
 
-`.dev.vars` is ignored by Git. Do not commit the token.
+`.dev.vars` is ignored by Git. Do not commit credentials or access tokens.
 
 ### Cloudflare
 
-Set the API token as a Cloudflare secret from this directory:
+Set the four M2M values in the Cloudflare environment. In particular, set the
+client secret as a secret:
+
+```sh
+npx wrangler secret put BOOKSHELF_API_CLIENT_SECRET
+```
+
+Set `BOOKSHELF_AUTH0_DOMAIN`, `BOOKSHELF_API_CLIENT_ID`, and
+`BOOKSHELF_API_AUDIENCE` as environment-specific variables rather than committing
+them to source. `API_URL` is configured in `wrangler.jsonc`.
+
+For the temporary legacy fallback only, when no M2M settings are present:
 
 ```sh
 npx wrangler secret put API_TOKEN
@@ -53,8 +107,7 @@ Build and deploy the site with:
 npm run deploy
 ```
 
-`API_URL` is configured in `wrangler.jsonc`. Keep the token out of `vars`, the
-repository, and client-side code.
+Keep every credential out of `vars`, the repository, and client-side code.
 
 ## Legacy cover utilities
 

@@ -1,8 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import { getSecret } from "astro:env/server";
 import { getImage } from "astro:assets";
-import { genres } from "../genres";
 import Layout from "../layouts/Layout.astro";
 import Section from "../components/Section.astro";
 import Book from "../components/Book.astro";
@@ -56,45 +54,21 @@ const { compare } = new Intl.Collator("en", {
 const byAuthor = (a: BookData, b: BookData) =>
   compare(heading(a), heading(b)) || compare(filingTitle(a), filingTitle(b));
 
-// API metadata is canonical when configured. Markdown entries supply note
-// pages and identify books with uploaded Tigris covers.
-const collection = await getCollection("books");
-const apiBooks = await listApiBooks({
-  API_URL: getSecret("API_URL") ?? "https://bookshelf-api-t03qxg.fly.dev",
-  API_TOKEN: getSecret("API_TOKEN"),
-});
+// API-backed shelves use only the restricted public fields. Markdown entries
+// remain the fallback when neither M2M nor legacy authentication is configured.
+const apiBooks = await listApiBooks();
 const books = apiBooks
-  ? apiBooksToShelfBooks(apiBooks, collection)
-  : collectionBooks(collection);
-const genreShelves = [...genres]
-  .sort(compare)
-  .map((genre) => ({
-    genre,
-    id: genre.toLowerCase().replace(/[^a-z]+/g, "-"),
-    books: books.filter((book) => book.genre === genre).sort(byAuthor),
-    isGenre: true,
-  }))
-  .filter((shelf) => shelf.books.length > 0);
+  ? apiBooksToShelfBooks(apiBooks)
+  : collectionBooks(await getCollection("books"));
+const shelfGenres = [...new Set(books.map((book) => book.genre))].sort(compare);
+const genreShelves = shelfGenres.map((genre) => ({
+  genre,
+  id: genre.toLowerCase().replace(/[^a-z]+/g, "-"),
+  books: books.filter((book) => book.genre === genre).sort(byAuthor),
+  isGenre: true,
+}));
 
-const statusShelves = apiBooks
-  ? [
-      {
-        genre: "Currently Reading",
-        id: "currently-reading",
-        books: books.filter((book) => book.status === "reading").sort(byAuthor),
-        isGenre: false,
-      },
-      {
-        genre: "Reading Next",
-        id: "reading-next",
-        books: books
-          .filter((book) => book.status === "want_to_read")
-          .sort(byAuthor),
-        isGenre: false,
-      },
-    ]
-  : [];
-const shelves = [...statusShelves, ...genreShelves];
+const shelves = genreShelves;
 ---
 
 <Layout title="Bookshelf" description="What I've Read.">

@@ -1,15 +1,21 @@
 import { z } from "astro/zod";
+import {
+  bookshelfApiBaseUrl,
+  getBookshelfAccessToken,
+} from "./bookshelf-server";
 
 const apiBookSchema = z.object({
-  id: z.string(),
+  // Only temporary legacy API_TOKEN responses include an ID. Restricted M2M
+  // responses never do; it is used solely to find legacy private covers.
+  id: z.string().optional(),
   title: z.string(),
   author: z.string(),
-  author_sort: z.string().nullable(),
   genre: z.string(),
   cover_url: z.string().nullable(),
   color: z.string(),
-  link: z.string().nullable(),
-  status: z.enum(["want_to_read", "reading", "read"]),
+  // Only temporary legacy responses include status. Astro uses it to exclude
+  // non-read books; restricted M2M responses are already limited to read books.
+  status: z.enum(["want_to_read", "reading", "read"]).optional(),
 });
 
 const apiListSchema = z.object({
@@ -20,11 +26,6 @@ const apiListSchema = z.object({
 });
 
 export type ApiBook = z.infer<typeof apiBookSchema>;
-
-export interface ApiEnvironment {
-  API_URL?: string;
-  API_TOKEN?: string;
-}
 
 type ApiList = z.infer<typeof apiListSchema>;
 
@@ -74,15 +75,13 @@ async function fetchAllBooks(
 }
 
 /**
- * Return null when API integration has not been configured. Successful
- * responses are cached briefly and concurrent renders share one request.
+ * Return null when neither M2M nor legacy authentication is configured.
+ * Successful responses are cached briefly and concurrent renders share requests.
  */
-export async function listApiBooks(
-  environment: ApiEnvironment,
-): Promise<ApiBook[] | null> {
-  const baseUrl = environment.API_URL?.trim().replace(/\/+$/, "");
-  const token = environment.API_TOKEN;
-  if (!baseUrl || !token) return null;
+export async function listApiBooks(): Promise<ApiBook[] | null> {
+  const baseUrl = bookshelfApiBaseUrl();
+  const token = await getBookshelfAccessToken();
+  if (!token) return null;
 
   const cacheKey = JSON.stringify([baseUrl, token]);
   const cached = cache.get(cacheKey);

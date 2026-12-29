@@ -1,5 +1,8 @@
 import type { APIRoute } from "astro";
-import { getSecret } from "astro:env/server";
+import {
+  bookshelfApiBaseUrl,
+  getBookshelfAccessToken,
+} from "../../../lib/bookshelf-server";
 
 export const prerender = false;
 
@@ -9,10 +12,12 @@ const contentTypes: Record<string, string> = {
   ".png": "image/png",
   ".webp": "image/webp",
 };
+const supportedContentTypes = new Set(Object.values(contentTypes));
 
 function contentTypeFor(name: string): string | undefined {
-  const extension = name.slice(name.lastIndexOf(".")).toLowerCase();
-  return contentTypes[extension];
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return undefined;
+  return contentTypes[name.slice(dot).toLowerCase()];
 }
 
 function hasControlCharacter(value: string): boolean {
@@ -23,15 +28,16 @@ function hasControlCharacter(value: string): boolean {
 }
 
 function validName(name: string): boolean {
+  const extensionless = !name.includes(".");
   return (
     name.length > 0 &&
-    name.length <= 255 &&
+    name.length <= (extensionless ? 250 : 255) &&
     name !== "." &&
     name !== ".." &&
     !name.includes("/") &&
     !name.includes("\\") &&
     !hasControlCharacter(name) &&
-    contentTypeFor(name) !== undefined
+    (extensionless || contentTypeFor(name) !== undefined)
   );
 }
 
@@ -45,12 +51,12 @@ function errorResponse(status: number, message: string): Response {
 export const GET: APIRoute = async ({ params, request }) => {
   const name = params.name ?? "";
   const contentType = contentTypeFor(name);
-  if (!validName(name) || !contentType) {
+  if (!validName(name)) {
     return errorResponse(400, "Invalid cover filename");
   }
 
-  const apiUrl = getSecret("API_URL") ?? "https://bookshelf-api-t03qxg.fly.dev";
-  const token = getSecret("API_TOKEN");
+  const apiUrl = bookshelfApiBaseUrl();
+  const token = await getBookshelfAccessToken().catch(() => null);
   if (!token) {
     return errorResponse(503, "Cover storage is unavailable");
   }
@@ -61,7 +67,7 @@ export const GET: APIRoute = async ({ params, request }) => {
       `${apiUrl.replace(/\/+$/, "")}/api/v1/covers/${encodeURIComponent(name)}`,
       {
         headers: {
-          Accept: contentType,
+          Accept: contentType ?? "image/*",
           Authorization: `Bearer ${token}`,
         },
         cache: "no-store",
@@ -83,7 +89,14 @@ export const GET: APIRoute = async ({ params, request }) => {
   }
 
   const upstreamType = upstream.headers.get("content-type")?.split(";", 1)[0];
-  if (!upstream.body || upstreamType !== contentType) {
+  const supportedUpstreamType =
+    upstreamType !== undefined && supportedContentTypes.has(upstreamType);
+  if (
+    !upstream.body ||
+    !upstreamType ||
+    !supportedUpstreamType ||
+    (contentType !== undefined && upstreamType !== contentType)
+  ) {
     await upstream.body?.cancel();
     return errorResponse(502, "Cover storage returned an invalid response");
   }
@@ -91,7 +104,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   return new Response(upstream.body, {
     status: 200,
     headers: {
-      "Content-Type": contentType,
+      "Content-Type": contentType ?? upstreamType,
       "Cache-Control": "public, max-age=3600",
       "X-Content-Type-Options": "nosniff",
     },

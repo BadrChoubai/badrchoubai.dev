@@ -3,7 +3,6 @@ import type { BookData } from "../lib/books";
 import BookCover from "./BookCover.astro";
 
 interface Props {
-  // Link to the book's notes page, which takes over from its external link
   book: BookData;
 }
 
@@ -30,28 +29,20 @@ const searchText = `${book.title} ${book.author}`
   .replace(/\p{Diacritic}/gu, "")
   .toLowerCase();
 
-const href = book.notes ?? book.link;
+const href = book.link;
 const Tag = href ? "a" : "div";
 ---
 
-<li
-  class="book"
-  style={spineStyle}
-  data-search={searchText}
-  data-notes={book.notes && ""}
->
+<li class="book" style={spineStyle} data-search={searchText}>
   <Tag
     class="book__inner"
-    {...book.notes
-      ? { href }
-      : href && { href, target: "_blank", rel: "noopener noreferrer" }}
+    {...href && { href, target: "_blank", rel: "noopener noreferrer" }}
   >
     <BookCover {book} />
     <span class="book__title">{book.title}</span>
     <!-- Read as "Title, by Author" rather than running the two together -->
     <span class="sr-only">, by</span>
     <span class="book__author">{book.author}</span>
-    {book.notes && <span class="book__notes">Notes</span>}
   </Tag>
 </li>
 
@@ -90,16 +81,6 @@ const Tag = href ? "a" : "div";
     font-family: var(--app-font-family-monospace);
     font-size: 0.75rem;
     opacity: 0.75;
-  }
-
-  .book__notes {
-    align-self: flex-start;
-    padding: 0.125rem 0.375rem;
-    border: 1px solid currentColor;
-    font-family: var(--app-font-family-monospace);
-    font-size: 0.625rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
 
   /* Mobile: books lie on their side, stacked spine over spine */

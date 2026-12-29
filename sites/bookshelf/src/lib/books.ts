@@ -1,58 +1,66 @@
 import type { CollectionEntry } from "astro:content";
-import { genres } from "../genres";
 import type { ApiBook } from "./bookshelf-api";
 
-export type BookStatus = ApiBook["status"];
-
-export type BookData = CollectionEntry<"books">["data"] & {
-  notes?: string;
-  status?: BookStatus;
+export type BookData = Omit<CollectionEntry<"books">["data"], "genre"> & {
+  genre: string;
   coverUrl?: string;
 };
 
-export type ShelfBook = BookData & { id: string };
+export type ShelfBook = BookData & { id?: string };
 
 export function collectionBooks(
   entries: CollectionEntry<"books">[],
 ): ShelfBook[] {
-  return entries.map(({ id, data, body }) => ({
+  return entries.map(({ id, data }) => ({
     ...data,
     id,
-    notes: body?.trim() ? `/books/${id}/` : undefined,
   }));
 }
 
-function isGenre(value: string): value is (typeof genres)[number] {
-  return (genres as readonly string[]).includes(value);
+const API_COVER_PREFIX = "/api/v1/covers/";
+
+function shelfCoverUrl(apiBook: ApiBook): string | undefined {
+  if (apiBook.cover_url) {
+    if (!apiBook.cover_url.startsWith(API_COVER_PREFIX)) {
+      return apiBook.cover_url;
+    }
+    const name = apiBook.cover_url.slice(API_COVER_PREFIX.length);
+    if (
+      !name ||
+      name.includes("/") ||
+      name.includes("\\") ||
+      name.includes("?") ||
+      name.includes("#")
+    ) {
+      throw new Error("Bookshelf API returned an invalid cover path");
+    }
+    return `/api/covers/${encodeURIComponent(name)}`;
+  }
+
+  // Temporary legacy responses do not generate a restricted cover path. M2M
+  // responses never include this optional ID.
+  if (apiBook.id) {
+    return `/api/covers/${encodeURIComponent(apiBook.id)}`;
+  }
+  return undefined;
 }
 
-export function apiBooksToShelfBooks(
-  apiBooks: ApiBook[],
-  entries: CollectionEntry<"books">[],
-): ShelfBook[] {
-  const localById = new Map(entries.map((entry) => [entry.id, entry]));
-
-  return apiBooks.map((apiBook) => {
-    if (!isGenre(apiBook.genre)) {
-      throw new Error(`Unknown genre ${apiBook.genre} for book ${apiBook.id}`);
-    }
-    const local = localById.get(apiBook.id);
-
+export function apiBooksToShelfBooks(apiBooks: ApiBook[]): ShelfBook[] {
+  // M2M responses omit both ID and status and are limited to read books by the
+  // API. Every other response must have an explicit read status; unexpected or
+  // missing statuses fail closed.
+  const readBooks = apiBooks.filter(
+    (apiBook) =>
+      apiBook.status === "read" ||
+      (apiBook.id === undefined && apiBook.status === undefined),
+  );
+  return readBooks.map((apiBook) => {
     return {
-      id: apiBook.id,
       title: apiBook.title,
       author: apiBook.author,
-      authorSort: apiBook.author_sort ?? local?.data.authorSort ?? undefined,
       genre: apiBook.genre,
-      // Cover objects are keyed by API book ID. The proxy and colored fallback
-      // handle any future book whose object has not been uploaded yet.
-      coverUrl: `/api/covers/${encodeURIComponent(apiBook.id)}.jpg`,
+      coverUrl: shelfCoverUrl(apiBook),
       color: apiBook.color,
-      link: apiBook.link ?? local?.data.link ?? undefined,
-      // Note pages remain Markdown-backed during this phase. Do not link to
-      // a page for API-only notes until raw Markdown rendering is migrated.
-      notes: local?.body?.trim() ? `/books/${apiBook.id}/` : undefined,
-      status: apiBook.status,
     };
   });
 }

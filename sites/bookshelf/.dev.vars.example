@@ -1,3 +1,12 @@
-# Copy to .dev.vars for local development and replace the placeholder token.
+# Copy to .dev.vars for local development. Keep real values out of Git.
 API_URL=http://127.0.0.1:8082
+
+# Preferred: uncomment and fill all four server-side Auth0 M2M settings.
+# When any M2M setting is present, all four are required and API_TOKEN is ignored.
+# BOOKSHELF_AUTH0_DOMAIN=your-tenant.us.auth0.com
+# BOOKSHELF_API_CLIENT_ID=replace-with-your-m2m-client-id
+# BOOKSHELF_API_CLIENT_SECRET=replace-with-your-m2m-client-secret
+# BOOKSHELF_API_AUDIENCE=https://badrchoubai.dev/bookshelf-api
+
+# Temporary legacy fallback, used only when every M2M setting is absent.
 API_TOKEN=replace-with-your-bookshelf-api-token
