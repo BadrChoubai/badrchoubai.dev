@@ -1,5 +1,6 @@
 # Copy to .dev.vars for local development. Keep real values out of Git.
-API_URL=http://127.0.0.1:8082
+# API_URL is non-secret and is read from the shell environment by
+# cloudflare.config.ts, for example: API_URL=http://127.0.0.1:8082 npm run dev
 
 # Preferred: uncomment and fill all four server-side Auth0 M2M settings.
 # When any M2M setting is present, all four are required and API_TOKEN is ignored.

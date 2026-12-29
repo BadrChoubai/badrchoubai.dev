@@ -32,7 +32,21 @@ npm run format                       # Prettier: rewrite every file
 npm run format:check                 # Prettier: report, don't write
 npm run lint                         # ESLint: code problems, not style
 npm run typecheck                    # astro check in every site
+npm audit --omit=dev                 # production dependency advisories
 ```
+
+All sites use Astro 7.5 or newer. The root `overrides` block is deliberately
+narrow:
+
+- SVGO's `css-select`, `css-what`, and `domutils` subtree uses the patched
+  versions from [svg/svgo#2357](https://github.com/svg/svgo/pull/2357) until
+  SVGO releases that update.
+- Vite is temporarily pinned to 8.4.5 to avoid the Cloudflare development
+  scanner regression in [withastro/astro#19189](https://github.com/withastro/astro/issues/19189),
+  fixed by the open [PR #19190](https://github.com/withastro/astro/pull/19190).
+
+Remove each override after its upstream fix is released, then rerun the audit
+and every site build. Do not broaden these overrides to unrelated packages.
 
 A pre-commit hook runs ESLint and Prettier on staged files (set up by
 `npm install`). Prettier owns formatting; `.editorconfig` matches it for
@@ -49,4 +63,7 @@ Workers Builds:
 | bookshelf      | sites/bookshelf      | `sites/bookshelf/*`, `packages/ui/*`      |
 | pretty-printer | sites/pretty-printer | `sites/pretty-printer/*`, `packages/ui/*` |
 
-Build command `npm run build`, deploy command `npx wrangler deploy`.
+`www` and `bookshelf` use `cf build` and `cf deploy` with
+`cloudflare.config.ts`. `pretty-printer` remains a static site and uses
+`astro build` and `wrangler deploy` with `wrangler.jsonc`. From each site
+directory, `npm run build` and `npm run deploy` wrap those commands.

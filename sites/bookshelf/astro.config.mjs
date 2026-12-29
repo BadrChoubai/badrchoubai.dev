@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 
 import cloudflare from "@astrojs/cloudflare";
+import { unified } from "@astrojs/markdown-remark";
 
 import sitemap from "@astrojs/sitemap";
 
@@ -11,6 +12,7 @@ import remarkFlags from "./src/remark-flags.ts";
 export default defineConfig({
   site: "https://bookshelf.badrchoubai.dev",
   output: "server",
+  compressHTML: true,
   server: { port: 4322 },
   adapter: cloudflare({
     imageService: "compile",
@@ -21,5 +23,5 @@ export default defineConfig({
   integrations: [sitemap()],
 
   // `> [!yellow]` blockquotes in book notes become coloured flags
-  markdown: { remarkPlugins: [remarkFlags] },
+  markdown: { processor: unified({ remarkPlugins: [remarkFlags] }) },
 });

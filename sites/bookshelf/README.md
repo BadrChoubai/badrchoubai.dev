@@ -77,31 +77,37 @@ M2M settings and remove or comment out `API_TOKEN`. For the temporary legacy
 fallback, leave every M2M setting absent and set only `API_TOKEN`.
 
 Start the API separately from the sibling `bookshelf-api` directory, then start
-Astro here. Make sure `API_URL` in `.dev.vars` matches the API's `ADDR` setting.
+Astro here. `API_URL` defaults to the deployed Fly API in `cloudflare.config.ts`.
+To use a local API instead, prefix either command with
+`API_URL=http://127.0.0.1:8082` and adjust the port to the API's `ADDR` setting.
+Default development uses the M2M bindings; legacy mode swaps them for
+`API_TOKEN` and requires that token:
 
 ```sh
-npm run dev
+npm run dev                         # M2M
+npm run dev -- --mode legacy        # temporary API_TOKEN fallback
 ```
 
 `.dev.vars` is ignored by Git. Do not commit credentials or access tokens.
 
 ### Cloudflare
 
-Set the four M2M values in the Cloudflare environment. In particular, set the
-client secret as a secret:
+Set the four M2M values as Worker secrets. The command prompts for the value so
+it does not need to be placed in shell history:
 
 ```sh
-npx wrangler secret put BOOKSHELF_API_CLIENT_SECRET
+npx cf workers secrets update BOOKSHELF_API_CLIENT_SECRET
+# Repeat for BOOKSHELF_AUTH0_DOMAIN, BOOKSHELF_API_CLIENT_ID, and
+# BOOKSHELF_API_AUDIENCE.
 ```
 
-Set `BOOKSHELF_AUTH0_DOMAIN`, `BOOKSHELF_API_CLIENT_ID`, and
-`BOOKSHELF_API_AUDIENCE` as environment-specific variables rather than committing
-them to source. `API_URL` is configured in `wrangler.jsonc`.
+`API_URL` and the secret binding names are declared in `cloudflare.config.ts`;
+secret values remain in Cloudflare's secret storage and are never committed.
 
 For the temporary legacy fallback only, when no M2M settings are present:
 
 ```sh
-npx wrangler secret put API_TOKEN
+npx cf workers secrets update API_TOKEN
 ```
 
 Build and deploy the site with:

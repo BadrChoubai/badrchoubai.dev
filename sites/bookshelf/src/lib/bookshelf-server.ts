@@ -23,8 +23,13 @@ let cachedToken: CachedToken | undefined;
 let pendingToken: { key: string; request: Promise<string> } | undefined;
 
 function optionalSecret(name: string): string | undefined {
-  const value = getSecret(name)?.trim();
-  return value || undefined;
+  // Astro 7's dev-time getSecret() snapshot can predate Cloudflare's binding
+  // initialization. Fall back only when getSecret() has no value; production
+  // continues to use the adapter-provided runtime binding first.
+  const value =
+    getSecret(name) ??
+    (typeof process === "undefined" ? undefined : process.env[name]);
+  return value?.trim() || undefined;
 }
 
 export function bookshelfApiBaseUrl(): string {

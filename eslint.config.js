@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
 // Code-quality rules only: Prettier owns formatting, and eslint-config-prettier
 // (last) turns off anything that would fight it.
 export default defineConfig(
-  globalIgnores(["**/dist/", "**/.astro/", "**/.wrangler/"]),
+  globalIgnores(["**/dist/", "**/.astro/", "**/.wrangler/", "**/.cloudflare/"]),
 
   js.configs.recommended,
   tseslint.configs.recommended,

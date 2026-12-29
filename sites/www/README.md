@@ -29,7 +29,7 @@ Built with [Astro](https://astro.build), deployed on [Cloudflare Workers](https:
 │   ├── styles/               # Global CSS (base, colors, typography, document)
 │   └── content.config.ts     # Content collection schemas
 ├── astro.config.mjs
-├── wrangler.jsonc            # Cloudflare Workers deployment config
+├── cloudflare.config.ts      # Cloudflare Workers deployment config
 └── package.json
 ```
 
@@ -37,21 +37,21 @@ Built with [Astro](https://astro.build), deployed on [Cloudflare Workers](https:
 
 All commands are run from the root of the project:
 
-| Command                  | Action                                                     |
-| :----------------------- | :--------------------------------------------------------- |
-| `npm install`            | Install dependencies                                       |
-| `npm run dev`            | Start local dev server at `localhost:4321`                 |
-| `npm run build`          | Build the production site to `./dist/`                     |
-| `npm run preview`        | Preview the production build locally                       |
-| `npm run lint`           | Format all files with Prettier                             |
-| `npm run deploy:preview` | Build and run locally via Wrangler (`wrangler dev`)        |
-| `npm run deploy`         | Build and deploy to Cloudflare Workers (`wrangler deploy`) |
+| Command                  | Action                                        |
+| :----------------------- | :-------------------------------------------- |
+| `npm install`            | Install dependencies                          |
+| `npm run dev`            | Start local dev server at `localhost:4321`    |
+| `npm run build`          | Build the production site with `cf build`     |
+| `npm run preview`        | Run the local Cloudflare server with `cf dev` |
+| `npm run lint`           | Format all files with Prettier                |
+| `npm run deploy:preview` | Run the local Cloudflare server with `cf dev` |
+| `npm run deploy`         | Build and deploy with `cf deploy`             |
 
 ## 🛠 Tech Stack
 
 | Area               | Technology                                     |
 | :----------------- | :--------------------------------------------- |
-| Framework          | [Astro](https://astro.build) 6                 |
+| Framework          | [Astro](https://astro.build) 7                 |
 | Language           | TypeScript 5                                   |
 | Content            | MDX (via `@astrojs/mdx`)                       |
 | Fonts              | Inter Variable (via `@fontsource-variable`)    |
