@@ -18,33 +18,19 @@ const apiBookSchema = z.object({
   status: z.enum(["want_to_read", "reading", "read"]).optional(),
 });
 
-const apiListSchema = z.object({
+const apiExportSchema = z.object({
   data: z.array(apiBookSchema),
-  meta: z.object({
-    total_pages: z.number().int().nonnegative(),
-  }),
 });
 
 export type ApiBook = z.infer<typeof apiBookSchema>;
-
-type ApiList = z.infer<typeof apiListSchema>;
 
 const API_CACHE_TTL_MS = 60_000;
 const cache = new Map<string, { books: ApiBook[]; expiresAt: number }>();
 const pendingRequests = new Map<string, Promise<ApiBook[]>>();
 
-async function fetchPage(
-  baseUrl: string,
-  token: string,
-  page: number,
-): Promise<ApiList> {
-  const query = new URLSearchParams({
-    page: String(page),
-    limit: "100",
-    sort: "title",
-    order: "asc",
-  });
-  const response = await fetch(`${baseUrl}/api/v1/books?${query}`, {
+/** Fetch all read books from one consistent, unpaginated API snapshot. */
+async function fetchExport(baseUrl: string, token: string): Promise<ApiBook[]> {
+  const response = await fetch(`${baseUrl}/api/v1/export/books`, {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
@@ -56,22 +42,7 @@ async function fetchPage(
       `Bookshelf API request failed: ${response.status} ${response.statusText}`,
     );
   }
-  return apiListSchema.parse(await response.json());
-}
-
-/** Fetch every page, fetching the remaining pages concurrently. */
-async function fetchAllBooks(
-  baseUrl: string,
-  token: string,
-): Promise<ApiBook[]> {
-  const firstPage = await fetchPage(baseUrl, token, 1);
-  const remainingPages = await Promise.all(
-    Array.from(
-      { length: Math.max(0, firstPage.meta.total_pages - 1) },
-      (_, index) => fetchPage(baseUrl, token, index + 2),
-    ),
-  );
-  return [firstPage, ...remainingPages].flatMap((page) => page.data);
+  return apiExportSchema.parse(await response.json()).data;
 }
 
 /**
@@ -91,7 +62,7 @@ export async function listApiBooks(): Promise<ApiBook[] | null> {
   const pending = pendingRequests.get(cacheKey);
   if (pending) return pending;
 
-  const request = fetchAllBooks(baseUrl, token)
+  const request = fetchExport(baseUrl, token)
     .then((books) => {
       cache.set(cacheKey, {
         books,
