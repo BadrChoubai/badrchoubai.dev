@@ -46,13 +46,15 @@ async function fetchExport(baseUrl: string, token: string): Promise<ApiBook[]> {
 }
 
 /**
- * Return null when neither M2M nor legacy authentication is configured.
+ * Fetch books from the API. Authentication is required.
  * Successful responses are cached briefly and concurrent renders share requests.
  */
-export async function listApiBooks(): Promise<ApiBook[] | null> {
+export async function listApiBooks(): Promise<ApiBook[]> {
   const baseUrl = bookshelfApiBaseUrl();
   const token = await getBookshelfAccessToken();
-  if (!token) return null;
+  if (!token) {
+    throw new Error("Bookshelf API authentication is not configured");
+  }
 
   const cacheKey = JSON.stringify([baseUrl, token]);
   const cached = cache.get(cacheKey);

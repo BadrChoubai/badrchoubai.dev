@@ -1,21 +1,14 @@
-import type { CollectionEntry } from "astro:content";
 import type { ApiBook } from "./bookshelf-api";
 
-export type BookData = Omit<CollectionEntry<"books">["data"], "genre"> & {
+export type BookData = {
+  title: string;
+  author: string;
+  authorSort?: string;
   genre: string;
+  color: string;
+  link?: string;
   coverUrl?: string;
 };
-
-export type ShelfBook = BookData & { id?: string };
-
-export function collectionBooks(
-  entries: CollectionEntry<"books">[],
-): ShelfBook[] {
-  return entries.map(({ id, data }) => ({
-    ...data,
-    id,
-  }));
-}
 
 const API_COVER_PREFIX = "/api/v1/covers/";
 
@@ -45,7 +38,7 @@ function shelfCoverUrl(apiBook: ApiBook): string | undefined {
   return undefined;
 }
 
-export function apiBooksToShelfBooks(apiBooks: ApiBook[]): ShelfBook[] {
+export function apiBooksToShelfBooks(apiBooks: ApiBook[]): BookData[] {
   // M2M responses omit both ID and status and are limited to read books by the
   // API. Every other response must have an explicit read status; unexpected or
   // missing statuses fail closed.

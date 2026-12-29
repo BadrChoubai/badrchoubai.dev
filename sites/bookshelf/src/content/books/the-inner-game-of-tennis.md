@@ -1,6 +1,0 @@
----
-title: The Inner Game of Tennis
-author: W. Timothy Gallwey
-genre: Self-Improvement
-color: "#a8a8a8"
----

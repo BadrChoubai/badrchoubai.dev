@@ -1,16 +1,11 @@
 ---
-import { getCollection } from "astro:content";
 import { getImage } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import Section from "../components/Section.astro";
 import Book from "../components/Book.astro";
 import GenreNav from "../components/GenreNav.astro";
 import Search from "../components/Search.astro";
-import {
-  apiBooksToShelfBooks,
-  collectionBooks,
-  type BookData,
-} from "../lib/books";
+import { apiBooksToShelfBooks, type BookData } from "../lib/books";
 import { listApiBooks } from "../lib/bookshelf-api";
 
 import heroImage from "../assets/images/geisel.jpg";
@@ -54,12 +49,8 @@ const { compare } = new Intl.Collator("en", {
 const byAuthor = (a: BookData, b: BookData) =>
   compare(heading(a), heading(b)) || compare(filingTitle(a), filingTitle(b));
 
-// API-backed shelves use only the restricted public fields. Markdown entries
-// remain the fallback when neither M2M nor legacy authentication is configured.
-const apiBooks = await listApiBooks();
-const books = apiBooks
-  ? apiBooksToShelfBooks(apiBooks)
-  : collectionBooks(await getCollection("books"));
+// API-backed shelves use only the restricted public fields.
+const books = apiBooksToShelfBooks(await listApiBooks());
 const shelfGenres = [...new Set(books.map((book) => book.genre))].sort(compare);
 const genreShelves = shelfGenres.map((genre) => ({
   genre,

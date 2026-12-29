@@ -2,9 +2,10 @@
 
 ## Architecture
 
-The home shelf uses the Bookshelf API when either a complete Auth0
-machine-to-machine (M2M) configuration or the temporary legacy `API_TOKEN` is
-present. M2M takes precedence. If any M2M setting is present, all four are
+The home shelf uses the Bookshelf API with either a complete Auth0
+machine-to-machine (M2M) configuration or the temporary legacy `API_TOKEN`.
+Authentication is required; missing configuration fails instead of using local
+content. M2M takes precedence. If any M2M setting is present, all four are
 required; partial configuration fails instead of silently using the legacy token.
 `API_URL` defaults to `https://bookshelf-api-t03qxg.fly.dev` and can be overridden
 with an environment variable.
@@ -18,10 +19,8 @@ responses to explicit `read` status. Cards do not render status shelves, externa
 links, or custom author-sort metadata. Genre shelves are generated from the
 returned books, so new genres do not break the page.
 Note-page routes, generated pages, note links, badges, and search filters have
-been removed everywhere. Markdown source files and note bodies are preserved as
-unused content; the Markdown collection still supplies fallback book metadata
-when API authentication is not configured. Extra fields in a temporary legacy
-response are ignored by the Astro mapping.
+been removed everywhere. Book metadata is loaded exclusively from the API. Extra
+fields in a temporary legacy response are ignored by the Astro mapping.
 
 Extensionless API cover paths are translated to the same-origin
 `/api/covers/{cover-name}` route. That server-only route fetches the API's
@@ -38,7 +37,6 @@ Browser -> /api/covers/<cover-name> (this Astro app)
 
 ### Project layout
 
-- `src/content/books/`: Markdown book metadata and preserved, unrendered note bodies.
 - `src/lib/bookshelf-server.ts`: server-only configuration and M2M token cache.
 - `src/lib/bookshelf-api.ts`: single-request export client and response schema.
 - `src/lib/books.ts`: restricted API-to-shelf mapping and cover URLs.
@@ -120,9 +118,9 @@ Keep every credential out of `vars`, the repository, and client-side code.
 
 ## Legacy cover utilities
 
-`scripts/fetch-covers.mjs` and `scripts/cover-colors.mjs` still target local
-cover files and Markdown `cover:` fields. They are not part of the Tigris
-workflow; do not run them until they are replaced with a Tigris-based process.
+`scripts/fetch-covers.mjs` and `scripts/cover-colors.mjs` are retained for
+reference, but their Markdown inputs have been removed. They are not part of the
+Tigris workflow; do not run them.
 
 ## Checks
 
