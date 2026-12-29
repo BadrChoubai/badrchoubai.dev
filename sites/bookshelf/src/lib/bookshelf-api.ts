@@ -13,9 +13,9 @@ const apiBookSchema = z.object({
   genre: z.string(),
   cover_url: z.string().nullable(),
   color: z.string(),
-  // Only temporary legacy responses include status. Astro uses it to exclude
-  // non-read books; restricted M2M responses are already limited to read books.
-  status: z.enum(["want_to_read", "reading", "read"]).optional(),
+  // Every export item includes status so Astro can populate the reading-status
+  // panels without exposing any other private book fields.
+  status: z.enum(["want_to_read", "reading", "read"]),
 });
 
 const apiExportSchema = z.object({
@@ -28,7 +28,7 @@ const API_CACHE_TTL_MS = 60_000;
 const cache = new Map<string, { books: ApiBook[]; expiresAt: number }>();
 const pendingRequests = new Map<string, Promise<ApiBook[]>>();
 
-/** Fetch all read books from one consistent, unpaginated API snapshot. */
+/** Fetch the complete library from one consistent, unpaginated API snapshot. */
 async function fetchExport(baseUrl: string, token: string): Promise<ApiBook[]> {
   const response = await fetch(`${baseUrl}/api/v1/export/books`, {
     headers: {

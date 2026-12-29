@@ -1,6 +1,6 @@
 {
   "name": "badrchoubai-dev-bookshelf",
-  "description": "Source code for my bookshelf: the books I've read.",
+  "description": "Source code for my public book library.",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -11,6 +11,7 @@
     "deploy:preview": "cf dev",
     "deploy": "cf deploy",
     "typecheck": "astro check",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "covers": "node scripts/fetch-covers.mjs",
     "colors": "node scripts/cover-colors.mjs",
     "generate-types": "cf workers types"

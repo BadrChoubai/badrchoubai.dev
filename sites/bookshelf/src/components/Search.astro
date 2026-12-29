@@ -2,6 +2,8 @@
 /**
  * Search box for the shelves. The page renders each genre book once; matching
  * books are cloned into the hidden "All Books" shelf only when a filter runs.
+ * Status panels are hidden while filtering so their duplicate cards never enter
+ * the results.
  */
 ---
 
@@ -61,8 +63,8 @@
 
 <script>
   /**
-   * Filters books by title or author as you type. While filtering, the genre
-   * shelves and nav give way to a single "All Books" shelf.
+   * Filters books by title or author as you type. While filtering, the status
+   * panels, genre shelves, and nav give way to a single "All Books" shelf.
    */
   // The query is remembered for the session. The client-side router re-renders
   // the shelf, so the field starts empty.
@@ -82,7 +84,7 @@
     if (!input || !status || !clear || !all || !allList) return;
 
     const shelves = document.querySelectorAll<HTMLElement>(
-      ".genre:not([data-all-books]), [data-genre-nav]",
+      ".genre:not([data-all-books]), [data-genre-nav], [data-status-panels]",
     );
     const sourceBooks = Array.from(
       document.querySelectorAll<HTMLElement>(".genre[data-genre-shelf] .book"),

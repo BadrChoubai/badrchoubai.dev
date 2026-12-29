@@ -5,7 +5,11 @@ import Section from "../components/Section.astro";
 import Book from "../components/Book.astro";
 import GenreNav from "../components/GenreNav.astro";
 import Search from "../components/Search.astro";
-import { apiBooksToShelfBooks, type BookData } from "../lib/books";
+import {
+  apiBooksToShelfBooks,
+  selectStatusPanels,
+  type BookData,
+} from "../lib/books";
 import { listApiBooks } from "../lib/bookshelf-api";
 
 import heroImage from "../assets/images/geisel.jpg";
@@ -51,6 +55,23 @@ const byAuthor = (a: BookData, b: BookData) =>
 
 // API-backed shelves use only the restricted public fields.
 const books = apiBooksToShelfBooks(await listApiBooks());
+const { readingNow, wantToRead } = selectStatusPanels(books);
+const statusPanels = [
+  {
+    id: "reading-now",
+    title: "Reading Now",
+    books: readingNow.sort(byAuthor),
+    emptyMessage: "No books are currently being read.",
+  },
+  {
+    id: "want-to-read",
+    title: "Want to Read",
+    books: wantToRead.sort(byAuthor),
+    emptyMessage: "No books are waiting to be read.",
+  },
+];
+
+// Status panels highlight subsets; the genre shelves still contain every book.
 const shelfGenres = [...new Set(books.map((book) => book.genre))].sort(compare);
 const genreShelves = shelfGenres.map((genre) => ({
   genre,
@@ -62,16 +83,40 @@ const genreShelves = shelfGenres.map((genre) => ({
 const shelves = genreShelves;
 ---
 
-<Layout title="Bookshelf" description="What I've Read.">
+<Layout title="Bookshelf" description="My book library.">
   <Section class="section" coverImage={imageUrl} id="hero">
     <div class="group hero__inner">
       <h1>Bookshelf</h1>
-      <p>What I've read, by genre.</p>
-      <p>Total Amount of Books Read: {books.length}</p>
+      <p>My library, by genre.</p>
+      <p>Total Books: {books.length}</p>
     </div>
   </Section>
   <Section class="section" id="shelf">
     <Search />
+
+    <div class="status-panels" data-status-panels>
+      {
+        statusPanels.map(({ id, title, books, emptyMessage }) => (
+          <section class="status-panel" aria-labelledby={id}>
+            <h2 id={id} class="status-panel__title">
+              {title}{" "}
+              <span class="genre__count">
+                {books.length} {books.length === 1 ? "book" : "books"}
+              </span>
+            </h2>
+            {books.length === 0 ? (
+              <p class="status-panel__empty">{emptyMessage}</p>
+            ) : (
+              <ul class="shelf" role="list">
+                {books.map((book) => (
+                  <Book {book} />
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+    </div>
 
     <GenreNav {shelves} />
 
@@ -117,6 +162,43 @@ const shelves = genreShelves;
 
   .hero__inner > :last-child {
     margin-bottom: 0;
+  }
+
+  .status-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--app-spacing) * 2);
+    padding-block: var(--app-spacing);
+  }
+
+  .status-panels[hidden] {
+    display: none;
+  }
+
+  .status-panel {
+    min-width: 0;
+    padding: var(--app-spacing);
+    border: var(--app-border-width) solid var(--app-border-color);
+    border-radius: var(--app-border-radius);
+  }
+
+  .status-panel__title {
+    margin-block-start: 0;
+  }
+
+  .status-panel__empty {
+    margin: 0;
+    opacity: 0.75;
+  }
+
+  .status-panel .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+
+  @media (max-width: 999px) {
+    .status-panels {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* Global section styles set display, which beats [hidden] */

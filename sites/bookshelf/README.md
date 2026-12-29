@@ -10,14 +10,18 @@ required; partial configuration fails instead of silently using the legacy token
 `API_URL` defaults to `https://bookshelf-api-t03qxg.fly.dev` and can be overridden
 with an environment variable.
 
-API-backed cards include only books marked `read` and render only `title`,
-`author`, `genre`, `cover_url`, and `color`. Astro fetches `/api/v1/export/books`
-once per cache window; the API reads every returned book in one SQLite read
-transaction, avoiding inconsistent concurrent offset pages. The API enforces the
-read-only restriction and field allowlist for M2M, and Astro still filters legacy
-responses to explicit `read` status. Cards do not render status shelves, external
-links, or custom author-sort metadata. Genre shelves are generated from the
-returned books, so new genres do not break the page.
+API-backed cards include every book regardless of reading status and render only
+`title`, `author`, `genre`, `cover_url`, and `color`. The export also includes
+`status`, used solely to populate the Reading Now and Want to Read panels above
+the complete genre library. Non-read books intentionally appear in both a panel
+and their genre shelf. Astro fetches `/api/v1/export/books` once per cache window;
+the API reads every book in one SQLite read transaction, avoiding inconsistent
+concurrent offset pages. The API enforces the field allowlist for M2M, and Astro
+maps every exported book without filtering by reading status. Cards do not render
+external links or custom author-sort metadata. Genre shelves are generated from
+the returned books, so new genres do not break the page. While a search filter is
+active, the status panels and genre navigation are hidden and matching genre cards
+are cloned once into All Books, preventing duplicate results.
 Note-page routes, generated pages, note links, badges, and search filters have
 been removed everywhere. Book metadata is loaded exclusively from the API. Extra
 fields in a temporary legacy response are ignored by the Astro mapping.
@@ -39,7 +43,7 @@ Browser -> /api/covers/<cover-name> (this Astro app)
 
 - `src/lib/bookshelf-server.ts`: server-only configuration and M2M token cache.
 - `src/lib/bookshelf-api.ts`: single-request export client and response schema.
-- `src/lib/books.ts`: restricted API-to-shelf mapping and cover URLs.
+- `src/lib/books.ts`: restricted API-to-shelf mapping, status panels, and cover URLs.
 - `src/pages/api/covers/[name].ts`: authenticated server-side cover proxy.
 - `src/components/BookCover.astro`: cover rendering and colored fallback.
 
@@ -125,6 +129,7 @@ Tigris workflow; do not run them.
 ## Checks
 
 ```sh
+npm test
 npm run typecheck
 npm run build
 ```

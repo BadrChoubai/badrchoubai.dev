@@ -1,10 +1,13 @@
 import type { ApiBook } from "./bookshelf-api";
 
+export type BookStatus = ApiBook["status"];
+
 export type BookData = {
   title: string;
   author: string;
   authorSort?: string;
   genre: string;
+  status: BookStatus;
   color: string;
   link?: string;
   coverUrl?: string;
@@ -39,21 +42,23 @@ function shelfCoverUrl(apiBook: ApiBook): string | undefined {
 }
 
 export function apiBooksToShelfBooks(apiBooks: ApiBook[]): BookData[] {
-  // M2M responses omit both ID and status and are limited to read books by the
-  // API. Every other response must have an explicit read status; unexpected or
-  // missing statuses fail closed.
-  const readBooks = apiBooks.filter(
-    (apiBook) =>
-      apiBook.status === "read" ||
-      (apiBook.id === undefined && apiBook.status === undefined),
-  );
-  return readBooks.map((apiBook) => {
+  // The export contains the complete library and a status for every book. Keep
+  // every book in the genre shelves and use status only to populate the panels.
+  return apiBooks.map((apiBook) => {
     return {
       title: apiBook.title,
       author: apiBook.author,
       genre: apiBook.genre,
+      status: apiBook.status,
       coverUrl: shelfCoverUrl(apiBook),
       color: apiBook.color,
     };
   });
+}
+
+export function selectStatusPanels(books: BookData[]) {
+  return {
+    readingNow: books.filter((book) => book.status === "reading"),
+    wantToRead: books.filter((book) => book.status === "want_to_read"),
+  };
 }
