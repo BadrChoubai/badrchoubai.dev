@@ -16,7 +16,7 @@ import heroImage from "../assets/images/geisel.jpg";
 
 export const prerender = false;
 
-// The 6000px source photo is resized and re-encoded at build time
+// The 6000px source photo is resized, re-encoded, and cached by Cloudflare Images
 const optimizedHero = await getImage({
   src: heroImage,
   width: 1920,

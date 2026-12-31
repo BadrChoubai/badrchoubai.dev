@@ -15,7 +15,9 @@ export default defineConfig({
   compressHTML: true,
   server: { port: 4322 },
   adapter: cloudflare({
-    imageService: "compile",
+    // This page is server-rendered, so build-time-only optimization would pass
+    // the original image through. Transform and cache it with the IMAGES binding.
+    imageService: "cloudflare-binding",
     // Debugger port; each site needs its own so `npm run dev` can start them together
     inspectorPort: 9230,
   }),
